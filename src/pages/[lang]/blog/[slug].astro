@@ -1,0 +1,221 @@
+---
+import ArticleLayout from "../../../layouts/ArticleLayout.astro";
+import BlogCard from "../../../components/content/BlogCard.astro";
+import Icon from "../../../components/ui/Icon.astro";
+import { profile } from "../../../data/profile";
+import { render } from "astro:content";
+import { findBlogTranslation, getBlogPosts } from "../../../lib/content";
+import { readingTime } from "../../../lib/reading-time";
+import { localePath, locales, otherLang, useTranslations } from "../../../lib/i18n";
+import type { Lang } from "../../../lib/types";
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of locales) {
+    const posts = await getBlogPosts(lang);
+    for (const post of posts) {
+      paths.push({
+        params: { lang, slug: post.id },
+        props: { post },
+      });
+    }
+  }
+  return paths;
+}
+
+const { post } = Astro.props;
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+const { Content, headings } = await render(post);
+const translation = await findBlogTranslation(other, post.data.translationKey);
+const alternatePath = translation
+  ? localePath(other, `blog/${translation.id}`)
+  : undefined;
+const languageSwitchPath = translation
+  ? alternatePath
+  : localePath(other, "blog");
+const translationHref = translation ? undefined : localePath(other, "blog");
+
+const posts = await getBlogPosts(lang);
+const index = posts.findIndex((entry) => entry.id === post.id);
+const newer = index > 0 ? posts[index - 1] : undefined;
+const older = index < posts.length - 1 ? posts[index + 1] : undefined;
+
+const related = posts
+  .filter((entry) => entry.id !== post.id)
+  .map((entry) => ({
+    entry,
+    score:
+      (entry.data.category === post.data.category ? 2 : 0) +
+      entry.data.tags.filter((tag) => post.data.tags.includes(tag)).length,
+  }))
+  .filter((item) => item.score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 2)
+  .map((item) => item.entry);
+
+const siteUrl = Astro.site ?? new URL("https://justehe.github.io");
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.date.toISOString(),
+  dateModified: post.data.date.toISOString(),
+  author: {
+    "@type": "Person",
+    name: profile.name[lang],
+  },
+  inLanguage: lang === "zh" ? "zh-CN" : "en",
+  mainEntityOfPage: new URL(Astro.url.pathname, siteUrl).href,
+  keywords: post.data.tags.join(", "),
+};
+---
+<ArticleLayout
+  lang={lang}
+  title={post.data.title}
+  seoTitle={`${post.data.title} — ${profile.name[lang]}`}
+  description={post.data.description}
+  path={Astro.url.pathname}
+  alternatePath={alternatePath}
+  languageSwitchPath={languageSwitchPath}
+  eyebrow={t(`category.${post.data.category}`)}
+  subtitle={post.data.description}
+  date={post.data.date}
+  category={t(`category.${post.data.category}`)}
+  minutes={readingTime(post.body)}
+  tags={post.data.tags}
+  headings={headings}
+  translationHref={translationHref}
+  jsonLd={jsonLd}
+  breadcrumb={[
+    { label: t("nav.home"), href: localePath(lang) },
+    { label: t("nav.blog"), href: localePath(lang, "blog") },
+    { label: post.data.title },
+  ]}
+>
+  <Content />
+
+  <Fragment slot="after">
+    {
+      (newer || older) && (
+        <nav class="post-nav" aria-label={t("blog.heading")}>
+          {newer ? (
+            <a class="post-nav__item" href={localePath(lang, `blog/${newer.id}`)}>
+              <span class="post-nav__label">
+                <Icon name="arrow-right" size={13} />
+                {t("blog.prev")}
+              </span>
+              <span class="post-nav__title">{newer.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {older ? (
+            <a class="post-nav__item post-nav__item--next" href={localePath(lang, `blog/${older.id}`)}>
+              <span class="post-nav__label">
+                {t("blog.next")}
+                <Icon name="arrow-right" size={13} />
+              </span>
+              <span class="post-nav__title">{older.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+        </nav>
+      )
+    }
+
+    {
+      related.length > 0 && (
+        <section class="related">
+          <h2 class="related__title">{t("blog.related")}</h2>
+          <div class="related__list">
+            {related.map((entry) => (
+              <BlogCard lang={lang} post={entry} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+  </Fragment>
+</ArticleLayout>
+
+<style>
+  .post-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-4);
+    margin-top: var(--space-12);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .post-nav__item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    transition: border-color var(--duration) var(--ease);
+  }
+
+  .post-nav__item:hover {
+    border-color: var(--color-border-strong);
+  }
+
+  .post-nav__item--next {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .post-nav__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .post-nav__item:not(.post-nav__item--next) .post-nav__label svg {
+    transform: rotate(180deg);
+  }
+
+  .post-nav__title {
+    color: var(--color-text);
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .related {
+    margin-top: var(--space-12);
+  }
+
+  .related__title {
+    margin-bottom: var(--space-2);
+    color: var(--color-text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 600px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .post-nav__item--next {
+      text-align: left;
+      align-items: flex-start;
+    }
+  }
+</style>

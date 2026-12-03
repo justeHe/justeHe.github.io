@@ -1,0 +1,100 @@
+---
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/newsreader/wght.css";
+import "../styles/global.css";
+
+const base = import.meta.env.BASE_URL;
+const fallback = `${base}en/`;
+const canonical = new URL(
+  fallback,
+  Astro.site ?? new URL("https://justehe.github.io"),
+).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Dong He — academic homepage. 何栋的个人学术主页。" />
+    <link rel="canonical" href={canonical} />
+    <meta http-equiv="refresh" content={`0;url=${fallback}`} />
+    <title>Dong He · 何栋</title>
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <script is:inline define:vars={{ base }}>
+      (() => {
+        try {
+          const stored = localStorage.getItem("lang");
+          const lang = stored === "zh" || stored === "en" ? stored : "en";
+          window.location.replace(`${base}${lang}/`);
+        } catch {
+          window.location.replace(`${base}en/`);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <main class="redirect">
+      <p class="redirect__mark">DH</p>
+      <h1>Dong He <span lang="zh-CN">何栋</span></h1>
+      <p class="redirect__text">Redirecting to the academic homepage…</p>
+      <p class="redirect__links">
+        <a href={`${base}en/`}>English</a>
+        <span aria-hidden="true">/</span>
+        <a href={`${base}zh/`} lang="zh-CN">中文</a>
+      </p>
+    </main>
+  </body>
+</html>
+
+<style>
+  .redirect {
+    display: grid;
+    place-content: center;
+    min-height: 100vh;
+    padding: var(--space-6);
+    text-align: center;
+  }
+
+  .redirect__mark {
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: 3rem;
+    line-height: 1;
+  }
+
+  .redirect h1 {
+    margin-top: var(--space-4);
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .redirect h1 span {
+    color: var(--color-text-muted);
+    font-size: 0.55em;
+    letter-spacing: 0.06em;
+  }
+
+  .redirect__text {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  .redirect__links {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+    color: var(--color-text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+  }
+
+  .redirect__links a {
+    color: var(--color-accent-strong);
+  }
+</style>

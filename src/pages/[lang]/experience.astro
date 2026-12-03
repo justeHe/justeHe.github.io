@@ -1,0 +1,63 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import Section from "../../components/ui/Section.astro";
+import SectionHeading from "../../components/ui/SectionHeading.astro";
+import Timeline from "../../components/content/Timeline.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import { education } from "../../data/education";
+import { formatRange } from "../../lib/date";
+import { localePath, locales, otherLang, useTranslations } from "../../lib/i18n";
+import type { Lang, TimelineItem } from "../../lib/types";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+let sectionCounter = 0;
+const sectionNumber = () => String(++sectionCounter).padStart(2, "0");
+const hasAny = education.length > 0;
+
+const educationItems: TimelineItem[] = education.map((entry) => ({
+  date: formatRange(entry.start, entry.end, t("common.now")),
+  title: entry.institution[lang],
+  subtitle: `${entry.degree[lang]} · ${entry.major[lang]}`,
+  meta: [entry.location[lang], entry.gpa ? `GPA ${entry.gpa}` : undefined]
+    .filter(Boolean)
+    .join(" · "),
+  body: entry.note?.[lang],
+  bullets: entry.courses?.[lang],
+}));
+
+---
+<PageLayout
+  lang={lang}
+  title={t("meta.experienceTitle")}
+  description={t("meta.experienceDescription")}
+  path={Astro.url.pathname}
+  alternatePath={localePath(other, "experience")}
+  heading={t("experience.heading")}
+>
+  {
+    !hasAny && (
+      <Section id="experience-empty">
+        <EmptyState title={t("experience.empty")} />
+      </Section>
+    )
+  }
+
+  {
+    education.length > 0 && (
+      <Section id="education">
+        <SectionHeading
+          eyebrow={sectionNumber()}
+          title={t("experience.education")}
+        />
+        <Timeline items={educationItems} label={t("experience.education")} />
+      </Section>
+    )
+  }
+
+</PageLayout>

@@ -1,0 +1,78 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { localePath, useTranslations } from "../lib/i18n";
+import type { Lang } from "../lib/types";
+
+const lang: Lang = "en";
+const t = useTranslations(lang);
+---
+<BaseLayout
+  lang={lang}
+  title={t("meta.notFoundTitle")}
+  description={t("meta.notFoundDescription")}
+  path="/404.html"
+  noindex
+>
+  <section class="notfound">
+    <div class="container">
+      <p class="notfound__code">404</p>
+      <h1 class="notfound__title">{t("notFound.title")} / 页面未找到</h1>
+      <p class="notfound__text">
+        {t("notFound.text")}
+        <span lang="zh-CN">你访问的页面可能已移动，或者地址有误。</span>
+      </p>
+      <div class="notfound__links">
+        <a href={localePath("en")}>{t("notFound.en")}</a>
+        <a href={localePath("zh")} lang="zh-CN">{t("notFound.zh")}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notfound {
+    padding-block: clamp(4rem, 10vw, 8rem);
+  }
+
+  .notfound__code {
+    color: var(--color-accent);
+    font-family: var(--font-display);
+    font-size: clamp(4rem, 10vw, 7rem);
+    line-height: 0.9;
+  }
+
+  .notfound__title {
+    margin-top: var(--space-5);
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .notfound__text {
+    max-width: 56ch;
+    margin-top: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: 0.98rem;
+    line-height: 1.75;
+  }
+
+  .notfound__text span {
+    display: block;
+    margin-top: var(--space-2);
+  }
+
+  .notfound__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-6);
+    margin-top: var(--space-6);
+  }
+
+  .notfound__links a {
+    color: var(--color-accent-strong);
+    font-size: 0.88rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+</style>

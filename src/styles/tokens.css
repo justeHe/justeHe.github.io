@@ -1,0 +1,123 @@
+:root {
+  color-scheme: light;
+
+  /* Color — warm ivory editorial palette */
+  --color-bg: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-surface-2: #fbfaf6;
+  --color-text: #292927;
+  --color-text-muted: #6b6a63;
+  --color-text-faint: #706f67;
+  --color-border: #deddd7;
+  --color-border-strong: #c7c5bc;
+  --color-accent: #647568;
+  --color-accent-strong: #4f5e53;
+  --color-accent-soft: #e4eae2;
+  --color-warm: #b9a991;
+  --color-warm-soft: #efe8dc;
+  --color-selection: #dbe3d7;
+  --color-code-bg: #f0eee7;
+  --color-focus: #4f5e53;
+
+  /* Type */
+  --font-sans:
+    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    sans-serif;
+  --font-display:
+    "Newsreader Variable", "Newsreader", Georgia, "Songti SC", "STSong",
+    "Noto Serif CJK SC", serif;
+  --font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    monospace;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-page: clamp(2.15rem, 1.7rem + 1.8vw, 2.65rem);
+  --text-hero: clamp(2.75rem, 2.2rem + 2.6vw, 3.6rem);
+
+  /* Space */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Layout */
+  --container: 1080px;
+  --container-article: 740px;
+  --container-gutter: 32px;
+  --container-gutter-mobile: 20px;
+  --header-height: 72px;
+  --radius-xs: 3px;
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  /* Motion */
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --duration: 180ms;
+
+  --shadow-subtle: 0 1px 2px rgb(41 41 39 / 4%);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-bg: #191a18;
+  --color-surface: #22231f;
+  --color-surface-2: #1f201c;
+  --color-text: #ecebe5;
+  --color-text-muted: #a8a79f;
+  --color-text-faint: #8c8b82;
+  --color-border: #3b3c36;
+  --color-border-strong: #4d4e46;
+  --color-accent: #a0b3a0;
+  --color-accent-strong: #c0cfc0;
+  --color-accent-soft: #2b322a;
+  --color-warm: #8f816c;
+  --color-warm-soft: #2c281f;
+  --color-selection: #34402f;
+  --color-code-bg: #24251f;
+  --color-focus: #c0cfc0;
+
+  --shadow-subtle: 0 1px 2px rgb(0 0 0 / 20%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+
+    --color-bg: #191a18;
+    --color-surface: #22231f;
+    --color-surface-2: #1f201c;
+    --color-text: #ecebe5;
+    --color-text-muted: #a8a79f;
+    --color-text-faint: #8c8b82;
+    --color-border: #3b3c36;
+    --color-border-strong: #4d4e46;
+    --color-accent: #a0b3a0;
+    --color-accent-strong: #c0cfc0;
+    --color-accent-soft: #2b322a;
+    --color-warm: #8f816c;
+    --color-warm-soft: #2c281f;
+    --color-selection: #34402f;
+    --color-code-bg: #24251f;
+    --color-focus: #c0cfc0;
+
+    --shadow-subtle: 0 1px 2px rgb(0 0 0 / 20%);
+  }
+}

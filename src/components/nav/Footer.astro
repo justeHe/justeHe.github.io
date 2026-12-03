@@ -1,0 +1,93 @@
+---
+import type { Lang } from "../../lib/types";
+import { site } from "../../data/site";
+import { localePath, useTranslations } from "../../lib/i18n";
+import { withBase } from "../../lib/base";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const explore = [
+  { label: t("nav.publications"), href: localePath(lang, "publications") },
+  { label: t("nav.projects"), href: localePath(lang, "projects") },
+  { label: t("nav.blog"), href: localePath(lang, "blog") },
+  { label: t("nav.news"), href: localePath(lang, "news") },
+  { label: t("experience.heading"), href: localePath(lang, "experience") },
+];
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <p class="eyebrow">{t("footer.contact")}</p>
+        <ul>
+          <li>
+            <a href={`mailto:${site.email}`}>{site.email}</a>
+          </li>
+          <li>
+            <a href={site.github} target="_blank" rel="noopener noreferrer">
+              {t("common.github")}
+              <span class="visually-hidden">({t("common.external")})</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <p class="eyebrow">{t("footer.explore")}</p>
+        <ul>
+          {
+            explore.map((item) => (
+              <li><a href={item.href}>{item.label}</a></li>
+            ))
+          }
+          <li>
+            <a href={withBase(`${lang}/rss.xml`)}>RSS</a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-10);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 5vw, 4rem);
+  }
+
+  .footer-col ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1.2rem;
+    margin: var(--space-3) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-col a {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .footer-col a:hover {
+    color: var(--color-text);
+  }
+
+  @media (max-width: 520px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

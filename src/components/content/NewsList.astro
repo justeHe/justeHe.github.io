@@ -1,0 +1,139 @@
+---
+import type { Lang, NewsItem } from "../../lib/types";
+import { formatMonth } from "../../lib/date";
+import { localePath } from "../../lib/i18n";
+import { isExternal, withBase } from "../../lib/base";
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  lang: Lang;
+  items: NewsItem[];
+  limit?: number;
+  compact?: boolean;
+  bordered?: boolean;
+}
+
+const {
+  lang,
+  items,
+  limit = 5,
+  compact = false,
+  bordered = true,
+} = Astro.props;
+const visible = items.slice(0, limit);
+
+function hrefFor(item: NewsItem): string | undefined {
+  if (!item.href) return undefined;
+  if (isExternal(item.href)) return item.href;
+  if (item.href.startsWith("/")) return withBase(item.href);
+  return localePath(lang, item.href);
+}
+---
+<ol
+  class:list={[
+    "news-list",
+    compact && "news-list--compact",
+    !bordered && "news-list--bare",
+  ]}
+>
+  {
+    visible.map((item) => {
+      const href = hrefFor(item);
+      return (
+        <li class="news-item">
+          <time datetime={item.date}>{formatMonth(item.date)}</time>
+          <div class="news-item__body">
+            <p>{item.text[lang]}</p>
+          </div>
+          {href && (
+            <a
+              class="news-item__link"
+              href={href}
+              target={isExternal(href) ? "_blank" : undefined}
+              rel={isExternal(href) ? "noopener noreferrer" : undefined}
+              aria-label={item.text[lang]}
+            >
+              <Icon name="arrow-up-right" size={15} />
+            </a>
+          )}
+        </li>
+      );
+    })
+  }
+</ol>
+
+<style>
+  .news-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .news-list--bare {
+    border-top: 0;
+  }
+
+  .news-list--compact .news-item {
+    padding-block: 0.55rem;
+    grid-template-columns: 64px minmax(0, 1fr) 24px;
+    gap: var(--space-3);
+  }
+
+  .news-list--compact .news-item time {
+    font-size: 0.64rem;
+  }
+
+  .news-list--compact .news-item__body p {
+    font-size: 0.88rem;
+  }
+
+  .news-list--compact .news-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .news-item {
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr) 28px;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .news-item time {
+    color: var(--color-text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+  }
+
+  .news-item__body p {
+    color: var(--color-text);
+    font-size: 0.92rem;
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .news-item__link {
+    justify-self: end;
+    color: var(--color-text-faint);
+    transition:
+      color var(--duration) var(--ease),
+      transform var(--duration) var(--ease);
+  }
+
+  .news-item__link:hover {
+    color: var(--color-accent-strong);
+    transform: translate(1px, -1px);
+  }
+
+  @media (max-width: 560px) {
+    .news-item {
+      grid-template-columns: 62px minmax(0, 1fr) 22px;
+      gap: var(--space-3);
+    }
+  }
+</style>

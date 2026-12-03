@@ -1,0 +1,10 @@
+dist
+node_modules
+.astro
+.tmp
+screenshots
+public/files
+public/og
+pnpm-lock.yaml
+design.md
+TECH_PLAN.md

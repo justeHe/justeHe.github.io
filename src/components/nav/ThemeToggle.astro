@@ -1,0 +1,60 @@
+---
+import type { Lang } from "../../lib/types";
+import { useTranslations } from "../../lib/i18n";
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<button
+  class="icon-button theme-toggle"
+  type="button"
+  data-theme-toggle
+  aria-pressed="false"
+  aria-label={t("aria.themeToggle")}
+  title={t("aria.themeToggle")}
+>
+  <span class="theme-toggle__sun"><Icon name="sun" size={18} /></span>
+  <span class="theme-toggle__moon"><Icon name="moon" size={18} /></span>
+</button>
+
+<style>
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    transition:
+      color var(--duration) var(--ease),
+      background-color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .theme-toggle:hover {
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    border-color: var(--color-border);
+  }
+
+  .theme-toggle__moon {
+    display: none;
+  }
+
+  :global([data-theme="dark"]) .theme-toggle__sun {
+    display: none;
+  }
+
+  :global([data-theme="dark"]) .theme-toggle__moon {
+    display: block;
+  }
+</style>

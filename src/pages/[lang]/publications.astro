@@ -1,0 +1,132 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import PublicationItem from "../../components/content/PublicationItem.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import "../../styles/filters.css";
+import { getPublications } from "../../lib/content";
+import { localePath, locales, otherLang, useTranslations } from "../../lib/i18n";
+import type { Lang } from "../../lib/types";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+
+const publications = await getPublications();
+const years = [...new Set(publications.map((item) => item.data.year))].sort(
+  (a, b) => b - a,
+);
+
+const counts = {
+  all: publications.length,
+  conference: publications.filter((item) => item.data.type === "conference").length,
+  journal: publications.filter((item) => item.data.type === "journal").length,
+  preprint: publications.filter((item) => item.data.type === "preprint").length,
+};
+
+const typeFilters = [
+  { value: "all", label: t("pub.all"), count: counts.all },
+  { value: "conference", label: t("pub.conference"), count: counts.conference },
+  { value: "journal", label: t("pub.journal"), count: counts.journal },
+  { value: "preprint", label: t("pub.preprint"), count: counts.preprint },
+];
+---
+<PageLayout
+  lang={lang}
+  title={t("meta.publicationsTitle")}
+  description={t("meta.publicationsDescription")}
+  path={Astro.url.pathname}
+  alternatePath={localePath(other, "publications")}
+  heading={t("publications.heading")}
+>
+  <div class="container publications">
+    {
+      publications.length > 0 ? (
+        <div data-filter-root>
+          <div class="filter-bar js-only">
+            <div class="filter-group" role="group" aria-label={t("pub.filterLabel")}>
+              {typeFilters.map((filter) => (
+                <button
+                  class:list={["filter-btn", filter.value === "all" && "is-active"]}
+                  type="button"
+                  data-filter-button
+                  data-filter-key="type"
+                  data-filter-value={filter.value}
+                  aria-pressed={filter.value === "all"}
+                >
+                  {filter.label}
+                  <span class="filter-btn__count">{filter.count}</span>
+                </button>
+              ))}
+            </div>
+            <p class="result-count" aria-live="polite">
+              <span data-result-count>{publications.length}</span>{" "}
+              {t("common.results")}
+            </p>
+          </div>
+
+          {years.map((year) => (
+            <section class="pub-year" data-filter-section>
+              <h2 class="pub-year__title">{year}</h2>
+              {publications
+                .filter((item) => item.data.year === year)
+                .map((publication) => (
+                  <div data-filter-item data-type={publication.data.type}>
+                    <PublicationItem lang={lang} pub={publication} />
+                  </div>
+                ))}
+            </section>
+          ))}
+
+          <div class="empty-state-wrap" data-empty-state hidden>
+            <EmptyState
+              title={t("common.noResults")}
+              text={t("blog.noResultsText")}
+            />
+          </div>
+        </div>
+      ) : (
+        <EmptyState
+          title={t("pub.emptyTitle")}
+          text={t("pub.emptyText")}
+          href={localePath(lang, "projects")}
+          linkLabel={t("home.viewProjects")}
+        />
+      )
+    }
+  </div>
+</PageLayout>
+
+<script>
+  import "../../scripts/filters";
+</script>
+
+<style>
+  .publications {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .pub-year {
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .pub-year__title {
+    color: var(--color-text-faint);
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .pub-year :global(.pub-item:first-of-type) {
+    margin-top: var(--space-3);
+  }
+
+  .pub-year:first-of-type {
+    padding-top: var(--space-6);
+  }
+</style>

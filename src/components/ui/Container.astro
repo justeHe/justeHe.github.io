@@ -1,0 +1,17 @@
+---
+interface Props {
+  class?: string;
+  variant?: "default" | "article";
+}
+
+const { class: className = "", variant = "default" } = Astro.props;
+---
+<div
+  class:list={[
+    "container",
+    variant === "article" && "container--article",
+    className,
+  ]}
+>
+  <slot />
+</div>

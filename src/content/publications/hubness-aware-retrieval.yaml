@@ -1,0 +1,20 @@
+title: "Accelerated quadratic penalty dynamic approaches with applications to distributed optimization"
+authors:
+  - name: Xin He
+  - name: Luyao Guo
+  - name: Dong He
+    me: true
+venue: "Neural Networks"
+year: 2025
+type: journal
+status: published
+summary:
+  en: "2"
+  zh: "2"
+keywords:
+  - Nesterov acceleration
+  - Quadratic penalty dynamic
+  - Distributed optimization
+  - Convergence properties
+links:
+  paper: "https://www.sciencedirect.com/science/article/pii/S0893608024009614"

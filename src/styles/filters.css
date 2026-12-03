@@ -1,0 +1,126 @@
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.filter-btn {
+  padding: 0.15rem 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 450;
+  line-height: 1.6;
+  transition:
+    color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+
+.filter-btn:hover {
+  color: var(--color-text);
+}
+
+.filter-btn.is-active {
+  color: var(--color-text);
+  border-bottom-color: var(--color-accent);
+}
+
+.filter-btn__count {
+  margin-left: 0.3rem;
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.02em;
+}
+
+.result-count {
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: min(100%, 240px);
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-faint);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.search-field:focus-within {
+  border-bottom-color: var(--color-accent);
+}
+
+.search-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  outline: none;
+}
+
+.search-field input::placeholder {
+  color: var(--color-text-faint);
+}
+
+.select-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.select-field select {
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.filter-clear {
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-faint);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color var(--duration) var(--ease);
+}
+
+.filter-clear:hover {
+  color: var(--color-text);
+}
+
+.empty-state-wrap {
+  padding-top: var(--space-8);
+}
+
+html:not(.js) .js-only {
+  display: none !important;
+}

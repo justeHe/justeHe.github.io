@@ -1,0 +1,272 @@
+---
+import type { Lang, NewsItem, Profile } from "../../lib/types";
+import { localePath, useTranslations } from "../../lib/i18n";
+import { isExternal, withBase } from "../../lib/base";
+import Icon from "../ui/Icon.astro";
+import NewsList from "./NewsList.astro";
+
+interface Props {
+  lang: Lang;
+  profile: Profile;
+  news?: NewsItem[];
+  newsLimit?: number;
+}
+
+const { lang, profile, news = [], newsLimit = 3 } = Astro.props;
+const t = useTranslations(lang);
+
+const links = profile.links.map((link) => ({
+  label: t(link.labelKey),
+  href: link.href,
+  external: link.external ?? isExternal(link.href),
+  icon:
+    link.labelKey === "common.email"
+      ? "mail"
+      : link.labelKey === "common.github"
+        ? "github"
+        : link.labelKey === "common.scholar"
+          ? "scholar"
+          : link.labelKey === "common.orcid"
+            ? "id"
+            : "external",
+}));
+---
+<section class="banner">
+  <div class="container banner__inner">
+    <div class="banner__portrait">
+      <img
+        class="portrait"
+        src={withBase("/portrait.jpg")}
+        alt={profile.name[lang]}
+        width="530"
+        height="530"
+        loading="eager"
+        decoding="async"
+      />
+    </div>
+
+    <div class="banner__headline">
+      <h1 class="banner__name">{profile.name[lang]}</h1>
+      <p class="banner__affiliation">
+        {profile.affiliation[lang]}
+        <span aria-hidden="true">·</span>
+        {profile.location[lang]}
+      </p>
+    </div>
+
+    <div class="banner__body">
+      <p class="banner__bio">{profile.bio[lang]}</p>
+
+      <div class="banner__links" aria-label={t("hero.connect")}>
+        {
+          links.map((link) => (
+            <a
+              href={link.href}
+              target={link.external ? "_blank" : undefined}
+              rel={link.external ? "noopener noreferrer" : undefined}
+            >
+              <Icon name={link.icon} size={15} />
+              {link.label}
+              {link.external && (
+                <span class="visually-hidden">({t("common.external")})</span>
+              )}
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+
+  {
+    news.length > 0 && (
+      <div class="container banner__news">
+        <div class="banner__news-head">
+          <p class="eyebrow">{t("home.news")}</p>
+          <a class="text-link" href={localePath(lang, "news")}>
+            {t("common.viewAll")}
+            <Icon name="arrow-up-right" size={13} />
+          </a>
+        </div>
+        <NewsList
+          lang={lang}
+          items={news}
+          limit={newsLimit}
+          compact
+          bordered={false}
+        />
+      </div>
+    )
+  }
+</section>
+
+<style>
+  .banner {
+    padding-block: clamp(2.5rem, 4vw, 3.5rem) clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .banner__inner {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    grid-template-areas:
+      "portrait headline"
+      "portrait body";
+    column-gap: clamp(2rem, 4vw, 3.5rem);
+    align-items: start;
+  }
+
+  .banner__portrait {
+    grid-area: portrait;
+    width: 100%;
+  }
+
+  .banner__headline {
+    grid-area: headline;
+  }
+
+  .banner__body {
+    grid-area: body;
+    max-width: 64ch;
+    margin-top: var(--space-5);
+  }
+
+  .banner__name {
+    margin-top: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 1.7rem + 1.2vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.04;
+  }
+
+  :lang(zh) .banner__name {
+    letter-spacing: 0.01em;
+    line-height: 1.12;
+  }
+
+  .banner__role {
+    margin-top: var(--space-3);
+    color: var(--color-text);
+    font-size: 1.02rem;
+    font-weight: 450;
+    letter-spacing: -0.005em;
+  }
+
+  .banner__affiliation {
+    margin-top: var(--space-1);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.035em;
+    line-height: 1.55;
+    text-transform: uppercase;
+  }
+
+  .banner__bio {
+    color: var(--color-text);
+    font-size: 1rem;
+    line-height: 1.78;
+    text-wrap: pretty;
+  }
+
+  .banner__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .banner__links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-text-muted);
+    font-size: 0.8rem;
+    font-weight: 450;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .banner__links a:hover {
+    color: var(--color-accent-strong);
+  }
+
+  .portrait {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-warm-soft);
+  }
+
+  .banner__news {
+    margin-top: clamp(1.5rem, 3vw, 2.25rem);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .banner__news-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-2);
+  }
+
+  @media (max-width: 900px) {
+    .banner__inner {
+      grid-template-columns: 150px minmax(0, 1fr);
+      column-gap: var(--space-6);
+    }
+
+  }
+
+  @media (max-width: 640px) {
+    .banner {
+      padding-block: var(--space-8) var(--space-5);
+    }
+
+    .banner__inner {
+      grid-template-columns: clamp(80px, 24vw, 100px) minmax(0, 1fr);
+      grid-template-areas:
+        "portrait headline"
+        "body body";
+      column-gap: var(--space-4);
+      row-gap: var(--space-4);
+    }
+
+    .banner__body {
+      margin-top: 0;
+    }
+
+    .banner__name {
+      margin-top: var(--space-2);
+      font-size: clamp(1.8rem, 8vw, 2.2rem);
+    }
+
+    .banner__role {
+      margin-top: var(--space-2);
+      font-size: 0.95rem;
+    }
+
+    .banner__affiliation {
+      font-size: 0.6rem;
+    }
+
+    .banner__bio {
+      font-size: 0.95rem;
+      line-height: 1.75;
+    }
+
+    .portrait {
+      aspect-ratio: 1;
+    }
+
+    .banner__news {
+      margin-top: var(--space-5);
+    }
+  }
+</style>

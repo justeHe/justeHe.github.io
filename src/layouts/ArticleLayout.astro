@@ -1,0 +1,197 @@
+---
+import "katex/dist/katex.min.css";
+
+import type { Lang } from "../lib/types";
+import { formatDate } from "../lib/date";
+import { useTranslations } from "../lib/i18n";
+import BaseLayout from "./BaseLayout.astro";
+import Breadcrumb from "../components/ui/Breadcrumb.astro";
+import TranslationNotice from "../components/ui/TranslationNotice.astro";
+import Toc from "../components/blog/Toc.astro";
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  lang: Lang;
+  title: string;
+  seoTitle?: string;
+  description: string;
+  path: string;
+  alternatePath?: string;
+  languageSwitchPath?: string;
+  eyebrow?: string;
+  subtitle?: string;
+  date?: Date;
+  category?: string;
+  minutes?: number;
+  tags?: string[];
+  headings?: Heading[];
+  breadcrumb: { label: string; href?: string }[];
+  translationHref?: string;
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const {
+  lang,
+  title,
+  seoTitle,
+  description,
+  path,
+  alternatePath,
+  languageSwitchPath,
+  eyebrow,
+  subtitle,
+  date,
+  category,
+  minutes,
+  tags = [],
+  headings = [],
+  breadcrumb,
+  translationHref,
+  jsonLd,
+  noindex,
+} = Astro.props;
+const t = useTranslations(lang);
+---
+<BaseLayout
+  lang={lang}
+  title={seoTitle ?? title}
+  description={description}
+  path={path}
+  alternatePath={alternatePath}
+  languageSwitchPath={languageSwitchPath}
+  noindex={noindex}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <div class="container">
+    <Breadcrumb items={breadcrumb} />
+
+    <header class="article-head">
+      {eyebrow && <p class="eyebrow eyebrow--accent">{eyebrow}</p>}
+      <h1 class="article-head__title">{title}</h1>
+      {subtitle && <p class="article-head__subtitle">{subtitle}</p>}
+
+      <div class="article-meta">
+        {date && <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>}
+        {category && <span>{category}</span>}
+        {minutes != null && (
+          <span>
+            {minutes} {t("common.minRead")}
+          </span>
+        )}
+      </div>
+
+      {translationHref && (
+        <TranslationNotice lang={lang} href={translationHref} />
+      )}
+    </header>
+
+    <div class="article-grid">
+      <div class="article-body">
+        <article class="prose">
+          <slot />
+        </article>
+
+        {tags.length > 0 && (
+          <ul class="tag-row article-tags" aria-label={t("blog.tagLabel")}>
+            {tags.map((tag) => (
+              <li class="tag">{tag}</li>
+            ))}
+          </ul>
+        )}
+
+        <slot name="after" />
+      </div>
+
+      {headings.length > 1 && (
+        <aside class="article-toc">
+          <Toc headings={headings} label={t("common.toc")} />
+        </aside>
+      )}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .article-head {
+    max-width: var(--container-article);
+    padding-block: clamp(1.5rem, 3vw, 2.5rem) clamp(1.75rem, 3vw, 2.5rem);
+  }
+
+  .article-head__title {
+    margin-top: var(--space-3);
+    font-family: var(--font-display);
+    font-size: clamp(2.1rem, 1.75rem + 1.4vw, 2.7rem);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .article-head__subtitle {
+    margin-top: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: 1.02rem;
+    line-height: 1.7;
+    text-wrap: pretty;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    line-height: 1.6;
+    text-transform: uppercase;
+  }
+
+  .article-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 740px) 200px;
+    justify-content: space-between;
+    gap: clamp(2.5rem, 6vw, 5rem);
+    padding-block: var(--space-8) clamp(3rem, 6vw, 5rem);
+  }
+
+  .article-body {
+    min-width: 0;
+  }
+
+  .article-toc {
+    position: sticky;
+    top: calc(var(--header-height) + var(--space-8));
+    align-self: start;
+  }
+
+  .article-tags {
+    margin-top: var(--space-10);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 980px) {
+    .article-grid {
+      grid-template-columns: 1fr;
+      gap: var(--space-6);
+      padding-top: var(--space-6);
+    }
+
+    .article-toc {
+      position: static;
+      order: -1;
+    }
+  }
+</style>

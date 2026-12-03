@@ -1,0 +1,48 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  title: string;
+  text?: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+const { title, text, href, linkLabel } = Astro.props;
+---
+<div class="empty-state">
+  <p class="eyebrow">—</p>
+  <h2 class="empty-state__title">{title}</h2>
+  {text && <p class="empty-state__text">{text}</p>}
+  {
+    href && linkLabel && (
+      <a class="text-link" href={href}>
+        {linkLabel}
+        <Icon name="arrow-up-right" size={14} />
+      </a>
+    )
+  }
+</div>
+
+<style>
+  .empty-state {
+    padding: clamp(2rem, 5vw, 3.5rem);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+
+  .empty-state__title {
+    margin-top: var(--space-3);
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-weight: 500;
+  }
+
+  .empty-state__text {
+    max-width: 52ch;
+    margin: var(--space-3) auto var(--space-5);
+    color: var(--color-text-muted);
+    font-size: 0.95rem;
+  }
+</style>

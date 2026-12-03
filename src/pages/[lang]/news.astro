@@ -1,0 +1,40 @@
+---
+import PageLayout from "../../layouts/PageLayout.astro";
+import NewsList from "../../components/content/NewsList.astro";
+import EmptyState from "../../components/ui/EmptyState.astro";
+import { news } from "../../data/news";
+import { localePath, locales, otherLang, useTranslations } from "../../lib/i18n";
+import type { Lang } from "../../lib/types";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+---
+<PageLayout
+  lang={lang}
+  title={t("meta.newsTitle")}
+  description={t("meta.newsDescription")}
+  path={Astro.url.pathname}
+  alternatePath={localePath(other, "news")}
+  heading={t("nav.news")}
+>
+  <div class="container news-page">
+    {
+      news.length > 0 ? (
+        <NewsList lang={lang} items={news} limit={news.length} bordered={false} />
+      ) : (
+        <EmptyState title={t("news.empty")} />
+      )
+    }
+  </div>
+</PageLayout>
+
+<style>
+  .news-page {
+    padding-block: var(--space-5) clamp(3rem, 6vw, 5rem);
+  }
+</style>

@@ -1,0 +1,127 @@
+---
+import type { TimelineItem } from "../../lib/types";
+
+interface Props {
+  items: TimelineItem[];
+  label?: string;
+}
+
+const { items, label } = Astro.props;
+---
+<ol class="timeline" aria-label={label}>
+  {
+    items.map((item) => (
+      <li class="timeline__item">
+        <p class="timeline__date">{item.date}</p>
+        <div class="timeline__body">
+          <h3 class="timeline__title">{item.title}</h3>
+          {item.subtitle && <p class="timeline__subtitle">{item.subtitle}</p>}
+          {item.meta && <p class="timeline__meta">{item.meta}</p>}
+          {item.body && <p class="timeline__text">{item.body}</p>}
+          {item.bullets && item.bullets.length > 0 && (
+            <ul class="timeline__list">
+              {item.bullets.map((bullet) => (
+                <li>{bullet}</li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  .timeline {
+    position: relative;
+    margin: 0;
+    padding: 0 0 0 1.2rem;
+    list-style: none;
+    border-left: 1px solid var(--color-border-strong);
+  }
+
+  .timeline__item {
+    position: relative;
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+
+  .timeline__item:last-child {
+    padding-bottom: 0;
+  }
+
+  .timeline__item::before {
+    position: absolute;
+    top: 0.55rem;
+    left: calc(-1.2rem - 4px);
+    width: 7px;
+    height: 7px;
+    border: 1px solid var(--color-bg);
+    border-radius: 50%;
+    background: var(--color-accent);
+    content: "";
+  }
+
+  .timeline__date {
+    color: var(--color-text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.03em;
+    line-height: 1.7;
+    white-space: nowrap;
+  }
+
+  .timeline__title {
+    font-size: 1.02rem;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .timeline__subtitle {
+    margin-top: 0.2rem;
+    color: var(--color-accent-strong);
+    font-size: 0.86rem;
+    line-height: 1.55;
+  }
+
+  .timeline__meta {
+    margin-top: 0.25rem;
+    color: var(--color-text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.02em;
+    line-height: 1.6;
+  }
+
+  .timeline__text {
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+
+  .timeline__list {
+    margin: var(--space-3) 0 0;
+    padding-left: 1.1rem;
+    color: var(--color-text-muted);
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .timeline__list li {
+    margin-block: 0.35rem;
+  }
+
+  @media (max-width: 640px) {
+    .timeline__item {
+      grid-template-columns: 1fr;
+      gap: var(--space-2);
+    }
+
+    .timeline__date {
+      white-space: normal;
+    }
+  }
+</style>

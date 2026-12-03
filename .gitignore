@@ -1,0 +1,44 @@
+# build
+dist/
+.astro/
+.vercel/
+.netlify/
+
+# dependencies
+node_modules/
+.pnpm-store/
+
+# logs
+npm-debug.log*
+pnpm-debug.log*
+
+# env
+.env
+.env.local
+.env.*.local
+
+# editor / OS
+.DS_Store
+.vscode/
+.idea/
+
+# test output
+test-results/
+playwright-report/
+screenshots/
+
+# generated preview files
+.tmp/
+
+# local design / writing notes (keep locally, do not publish)
+/design.md
+/TECH_PLAN.md
+/DESIGN_SPEC.md
+/CONTENT_TODO.md
+/BLOG_GUIDE.md
+
+# local sample documents
+public/files/
+
+# local asset previews
+public/*preview*

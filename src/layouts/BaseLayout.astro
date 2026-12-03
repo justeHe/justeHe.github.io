@@ -1,0 +1,150 @@
+---
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/newsreader/wght.css";
+import "../styles/global.css";
+
+import type { Lang } from "../lib/types";
+import { site } from "../data/site";
+import { htmlLang, otherLang, useTranslations } from "../lib/i18n";
+import { withBase } from "../lib/base";
+import Header from "../components/nav/Header.astro";
+import Footer from "../components/nav/Footer.astro";
+import BackToTop from "../components/ui/BackToTop.astro";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string;
+  alternatePath?: string;
+  languageSwitchPath?: string;
+  noindex?: boolean;
+  type?: "website" | "article";
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  lang,
+  title,
+  description,
+  path,
+  alternatePath,
+  languageSwitchPath,
+  noindex = false,
+  type = "website",
+  jsonLd,
+} = Astro.props;
+
+const siteUrl = Astro.site ?? new URL("https://justehe.github.io");
+const canonical = new URL(path, siteUrl).href;
+const other = otherLang(lang);
+const otherUrl = alternatePath ? new URL(alternatePath, siteUrl).href : null;
+const enUrl =
+  lang === "en"
+    ? canonical
+    : alternatePath
+      ? new URL(alternatePath, siteUrl).href
+      : canonical;
+const ogImage = new URL(withBase(`/og/default-${lang}.png`), siteUrl).href;
+const ogLocale = lang === "zh" ? "zh_CN" : "en_US";
+const ogLocaleAlt = lang === "zh" ? "en_US" : "zh_CN";
+const noIndexFinal = noindex || site.isSample;
+const t = useTranslations(lang);
+---
+<!doctype html>
+<html lang={htmlLang(lang)} data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+
+    <link rel="alternate" hreflang={htmlLang(lang)} href={canonical} />
+    {
+      otherUrl && (
+        <link
+          rel="alternate"
+          hreflang={other === "zh" ? "zh-CN" : "en"}
+          href={otherUrl}
+        />
+      )
+    }
+    <link rel="alternate" hreflang="x-default" href={enUrl} />
+
+    {noIndexFinal && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={site.name[lang]} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:locale:alternate" content={ogLocaleAlt} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <link rel="icon" type="image/svg+xml" href={withBase("/favicon.svg")} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={`${site.name[lang]} — RSS`}
+      href={withBase(`/${lang}/rss.xml`)}
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: light)"
+      content="#f7f6f2"
+    />
+    <meta
+      name="theme-color"
+      media="(prefers-color-scheme: dark)"
+      content="#191a18"
+    />
+
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        root.classList.add("js");
+        try {
+          const stored = localStorage.getItem("theme");
+          const dark = stored
+            ? stored === "dark"
+            : window.matchMedia("(prefers-color-scheme: dark)").matches;
+          root.dataset.theme = dark ? "dark" : "light";
+        } catch {
+          /* localStorage may be unavailable */
+        }
+      })();
+    </script>
+
+    {
+      jsonLd && (
+        <script
+          type="application/ld+json"
+          set:html={JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
+        />
+      )
+    }
+  </head>
+
+  <body>
+    <a class="skip-link" href="#main">{t("nav.skip")}</a>
+    <Header lang={lang} path={path} alternatePath={languageSwitchPath ?? alternatePath} />
+    <main id="main" class="site-main">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+    <BackToTop lang={lang} />
+    <script>
+      import "../scripts/ui";
+    </script>
+  </body>
+</html>

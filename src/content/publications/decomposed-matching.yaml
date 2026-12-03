@@ -1,0 +1,21 @@
+title: "Accelerated primal–dual methods for strongly convex objective functions in continuous and discrete time."
+authors:
+  - name: Xin He
+  - name: Dong He
+    me: true
+  - name: YaPing Fang
+venue: "Automatica"
+year: 2026
+type: journal
+status: published
+summary:
+  en: "1"
+  zh: "1"
+keywords:
+  - Continuous-time primal–dual dynamic
+  - Accelerated linearized augmented Lagrangian method
+  - Perturbation and inexactness
+  - Nesterov’s acceleration
+  - Convergence analysis
+links:
+  paper: "https://www.sciencedirect.com/science/article/pii/S0005109825004741"

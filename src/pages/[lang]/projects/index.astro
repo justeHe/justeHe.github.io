@@ -1,0 +1,129 @@
+---
+import PageLayout from "../../../layouts/PageLayout.astro";
+import ProjectCard from "../../../components/content/ProjectCard.astro";
+import EmptyState from "../../../components/ui/EmptyState.astro";
+import "../../../styles/filters.css";
+import { getProjects } from "../../../lib/content";
+import { localePath, locales, otherLang, useTranslations } from "../../../lib/i18n";
+import { site } from "../../../data/site";
+import type { Lang } from "../../../lib/types";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+const projects = await getProjects(lang);
+
+const categoryOrder = ["research", "open-source", "course", "competition"] as const;
+const categories = categoryOrder.filter((category) =>
+  projects.some((project) => project.data.category === category),
+);
+
+const filters = [
+  { value: "all", label: t("projects.all"), count: projects.length },
+  ...categories.map((category) => ({
+    value: category,
+    label: t(`projects.${category}`),
+    count: projects.filter((project) => project.data.category === category).length,
+  })),
+];
+---
+<PageLayout
+  lang={lang}
+  title={t("meta.projectsTitle")}
+  description={t("meta.projectsDescription")}
+  path={Astro.url.pathname}
+  alternatePath={localePath(other, "projects")}
+  heading={t("projects.heading")}
+>
+  <div class="container projects">
+    {
+      projects.length > 0 ? (
+        <div data-filter-root>
+          <div class="filter-bar js-only">
+            <div class="filter-group" role="group" aria-label={t("projects.filterLabel")}>
+              {filters.map((filter) => (
+                <button
+                  class:list={["filter-btn", filter.value === "all" && "is-active"]}
+                  type="button"
+                  data-filter-button
+                  data-filter-key="category"
+                  data-filter-value={filter.value}
+                  aria-pressed={filter.value === "all"}
+                >
+                  {filter.label}
+                  <span class="filter-btn__count">{filter.count}</span>
+                </button>
+              ))}
+            </div>
+            <p class="result-count" aria-live="polite">
+              <span data-result-count>{projects.length}</span>{" "}
+              {t("common.results")}
+            </p>
+          </div>
+
+          <div class="projects-grid">
+            {projects.map((project) => (
+              <div
+                class="project-item"
+                data-filter-item
+                data-category={project.data.category}
+              >
+                <ProjectCard lang={lang} project={project} />
+              </div>
+            ))}
+          </div>
+
+          <div class="empty-state-wrap" data-empty-state hidden>
+            <EmptyState
+              title={t("common.noResults")}
+              text={t("blog.noResultsText")}
+            />
+          </div>
+        </div>
+      ) : (
+        <EmptyState
+          title={t("projects.emptyTitle")}
+          text={t("projects.emptyText")}
+          href={site.github}
+          linkLabel={t("common.github")}
+        />
+      )
+    }
+  </div>
+</PageLayout>
+
+<script>
+  import "../../../scripts/filters";
+</script>
+
+<style>
+  .projects {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+    padding-top: var(--space-6);
+  }
+
+  .project-item {
+    display: flex;
+    min-width: 0;
+  }
+
+  .project-item > :global(.project-card) {
+    width: 100%;
+  }
+
+  @media (max-width: 720px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

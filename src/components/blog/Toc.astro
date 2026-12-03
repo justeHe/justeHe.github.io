@@ -1,0 +1,142 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  label: string;
+}
+
+const { headings, label } = Astro.props;
+const items = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
+---
+{
+  items.length >= 2 && (
+    <details class="toc" open>
+      <summary class="toc__summary">
+        <span>{label}</span>
+        <span class="toc__chevron" aria-hidden="true">+</span>
+      </summary>
+      <nav class="toc__nav" aria-label={label}>
+        <ol>
+          {items.map((heading) => (
+            <li class:list={[`toc__item toc__item--h${heading.depth}`]}>
+              <a href={`#${heading.slug}`} data-toc-link>
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    </details>
+  )
+}
+
+<style>
+  .toc {
+    align-self: start;
+    min-width: 0;
+  }
+
+  .toc__summary {
+    display: none;
+  }
+
+  .toc__nav ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .toc__item a {
+    display: block;
+    padding-left: 0.85rem;
+    color: var(--color-text-faint);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .toc__item a:hover {
+    color: var(--color-text);
+  }
+
+  .toc__item a.is-active {
+    color: var(--color-accent-strong);
+    border-left: 1px solid var(--color-accent);
+    margin-left: -1px;
+  }
+
+  .toc__item--h3 a {
+    padding-left: 1.5rem;
+    font-size: 0.72rem;
+  }
+
+  @media (max-width: 980px) {
+    .toc {
+      position: static;
+      margin-bottom: var(--space-8);
+      border-top: 1px solid var(--color-border);
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .toc__summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: var(--space-3);
+      color: var(--color-text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.06em;
+      line-height: 1.5;
+      text-transform: uppercase;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .toc__summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .toc__chevron {
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+    }
+
+    .toc[open] .toc__chevron {
+      transform: rotate(45deg);
+    }
+
+    .toc__nav {
+      padding-bottom: var(--space-3);
+    }
+
+    .toc__nav ol {
+      border-left: 0;
+    }
+
+    .toc__item a {
+      padding-left: 0;
+      color: var(--color-text-muted);
+    }
+
+    .toc__item--h3 a {
+      padding-left: 0.9rem;
+    }
+
+    .toc__item a.is-active {
+      border-left: 0;
+      margin-left: 0;
+    }
+  }
+</style>

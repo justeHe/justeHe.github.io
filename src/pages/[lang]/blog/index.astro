@@ -1,0 +1,189 @@
+---
+import PageLayout from "../../../layouts/PageLayout.astro";
+import BlogCard from "../../../components/content/BlogCard.astro";
+import EmptyState from "../../../components/ui/EmptyState.astro";
+import Icon from "../../../components/ui/Icon.astro";
+import "../../../styles/filters.css";
+import { getBlogPosts } from "../../../lib/content";
+import { stripMarkdown } from "../../../lib/markdown";
+import { localePath, locales, otherLang, useTranslations } from "../../../lib/i18n";
+import type { Lang } from "../../../lib/types";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const other = otherLang(lang);
+const posts = await getBlogPosts(lang);
+
+const categoryOrder = [
+  "paper-reading",
+  "research-notes",
+  "tutorials",
+  "experiments",
+  "thoughts",
+] as const;
+const categories = categoryOrder.filter((category) =>
+  posts.some((post) => post.data.category === category),
+);
+
+const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort((a, b) =>
+  a.localeCompare(b),
+);
+
+const filters = [
+  { value: "all", label: t("blog.all"), count: posts.length },
+  ...categories.map((category) => ({
+    value: category,
+    label: t(`category.${category}`),
+    count: posts.filter((post) => post.data.category === category).length,
+  })),
+];
+
+const searchText = (post: (typeof posts)[number]) =>
+  [
+    post.data.title,
+    post.data.description,
+    post.data.tags.join(" "),
+    stripMarkdown(post.body ?? "", 700),
+  ]
+    .join(" ")
+    .toLowerCase();
+---
+<PageLayout
+  lang={lang}
+  title={t("meta.blogTitle")}
+  description={t("meta.blogDescription")}
+  path={Astro.url.pathname}
+  alternatePath={localePath(other, "blog")}
+  heading={t("blog.heading")}
+>
+  <div class="container blog-page">
+    {
+      posts.length > 0 ? (
+        <div data-filter-root>
+          <div class="blog-controls js-only">
+            <label class="search-field">
+              <Icon name="search" size={15} />
+              <span class="visually-hidden">{t("blog.searchLabel")}</span>
+              <input
+                type="search"
+                data-filter-search
+                placeholder={t("blog.searchPlaceholder")}
+                autocomplete="off"
+              />
+            </label>
+
+            <div class="filter-group" role="group" aria-label={t("blog.categoryLabel")}>
+              {filters.map((filter) => (
+                <button
+                  class:list={["filter-btn", filter.value === "all" && "is-active"]}
+                  type="button"
+                  data-filter-button
+                  data-filter-key="category"
+                  data-filter-value={filter.value}
+                  aria-pressed={filter.value === "all"}
+                >
+                  {filter.label}
+                  <span class="filter-btn__count">{filter.count}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="blog-controls__meta">
+              <label class="select-field">
+                <span class="visually-hidden">{t("blog.tagLabel")}</span>
+                <select data-filter-select="tags">
+                  <option value="all">{t("blog.allTags")}</option>
+                  {tags.map((tag) => (
+                    <option value={tag}>{tag}</option>
+                  ))}
+                </select>
+              </label>
+
+              <button class="filter-clear" type="button" data-filter-clear>
+                {t("blog.clearFilters")}
+              </button>
+            </div>
+
+            <p class="result-count" aria-live="polite">
+              <span data-result-count>{posts.length}</span>{" "}
+              {t("common.results")}
+            </p>
+          </div>
+
+          <div class="post-list">
+            {posts.map((post) => (
+              <div
+                class="post-item"
+                data-filter-item
+                data-category={post.data.category}
+                data-tags={post.data.tags.join("|")}
+                data-search={searchText(post)}
+              >
+                <BlogCard lang={lang} post={post} />
+              </div>
+            ))}
+          </div>
+
+          <div class="empty-state-wrap" data-empty-state hidden>
+            <EmptyState
+              title={t("blog.noResultsTitle")}
+              text={t("blog.noResultsText")}
+            />
+          </div>
+        </div>
+      ) : (
+        <EmptyState title={t("blog.emptyTitle")} text={t("blog.emptyText")} />
+      )
+    }
+  </div>
+</PageLayout>
+
+<script>
+  import "../../../scripts/filters";
+</script>
+
+<style>
+  .blog-page {
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+  }
+
+  .blog-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4) var(--space-6);
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .blog-controls__meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .post-list {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 760px) {
+    .blog-controls {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .blog-controls .search-field {
+      width: 100%;
+    }
+
+    .blog-controls__meta {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+</style>

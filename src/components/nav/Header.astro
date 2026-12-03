@@ -1,0 +1,356 @@
+---
+import type { Lang } from "../../lib/types";
+import { site } from "../../data/site";
+import { localePath, otherLang, swapLocalePath, useTranslations } from "../../lib/i18n";
+import { stripBase, withBase } from "../../lib/base";
+import Icon from "../ui/Icon.astro";
+import LanguageSwitch from "./LanguageSwitch.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+
+interface Props {
+  lang: Lang;
+  path: string;
+  alternatePath?: string;
+}
+
+const { lang, path, alternatePath } = Astro.props;
+const t = useTranslations(lang);
+const current = stripBase(path);
+const other = otherLang(lang);
+const altHref = alternatePath ?? swapLocalePath(path, other);
+
+function isActive(itemPath: string): boolean {
+  if (!itemPath) {
+    return current === `/${lang}/` || current === `/${lang}`;
+  }
+  const href = stripBase(localePath(lang, itemPath));
+  return current === href || current.startsWith(href);
+}
+---
+<header class="site-header">
+  <div class="container header-inner">
+    <a
+      class="header-signature"
+      href={localePath(lang, "")}
+      aria-label={t("nav.home")}
+    >
+      <img
+        src={withBase("/juste_signature_topright.svg")}
+        alt=""
+        width="495"
+        height="244"
+      />
+    </a>
+
+    <nav class="nav-desktop" aria-label={t("aria.primaryNav")}>
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li>
+              <a
+                href={localePath(lang, item.path)}
+                aria-current={isActive(item.path) ? "page" : undefined}
+              >
+                {t(item.key)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      <div class="header-lang">
+        <LanguageSwitch lang={lang} currentPath={path} alternatePath={altHref} />
+      </div>
+      <ThemeToggle lang={lang} />
+      <button
+        class="icon-button menu-button"
+        type="button"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        aria-label={t("aria.menu")}
+        data-label-open={t("aria.menu")}
+        data-label-close={t("aria.closeMenu")}
+      >
+        <span class="menu-button__open"><Icon name="menu" size={20} /></span>
+        <span class="menu-button__close"><Icon name="close" size={20} /></span>
+      </button>
+    </div>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" data-menu hidden>
+    <nav class="container" aria-label={t("aria.primaryNav")}>
+      <ul class="mobile-menu__list">
+        {
+          site.nav.map((item) => (
+            <li>
+              <a
+                href={localePath(lang, item.path)}
+                aria-current={isActive(item.path) ? "page" : undefined}
+              >
+                {t(item.key)}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mobile-menu__footer">
+        <LanguageSwitch lang={lang} currentPath={path} alternatePath={altHref} />
+        <ThemeToggle lang={lang} />
+      </div>
+    </nav>
+  </div>
+
+  <noscript>
+    <div class="mobile-fallback container">
+      <ul>
+        {
+          site.nav.map((item) => (
+            <li><a href={localePath(lang, item.path)}>{t(item.key)}</a></li>
+          ))
+        }
+      </ul>
+    </div>
+  </noscript>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+    height: var(--header-height);
+  }
+
+  .header-signature {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-right: auto;
+    transition: opacity var(--duration) var(--ease);
+  }
+
+  .header-signature:hover {
+    opacity: 0.7;
+  }
+
+  .header-signature img {
+    display: block;
+    width: auto;
+    height: 42px;
+  }
+
+  :global([data-theme="dark"]) .header-signature img {
+    filter: invert(1);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(html:not([data-theme="light"])) .header-signature img {
+      filter: invert(1);
+    }
+  }
+
+  .nav-desktop ul {
+    display: flex;
+    align-items: center;
+    gap: clamp(1rem, 2.4vw, 1.9rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-desktop a {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.35rem;
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+    font-weight: 450;
+    letter-spacing: 0.005em;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .nav-desktop a::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 1px;
+    background: var(--color-accent);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .nav-desktop a:hover {
+    color: var(--color-text);
+  }
+
+  .nav-desktop a:hover::after,
+  .nav-desktop a[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+
+  .nav-desktop a[aria-current="page"] {
+    color: var(--color-text);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 981px) {
+    .header-actions {
+      padding-left: var(--space-5);
+      border-left: 1px solid var(--color-border);
+    }
+  }
+
+  .header-lang {
+    padding-right: 0;
+  }
+
+  .icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-muted);
+    transition:
+      color var(--duration) var(--ease),
+      background-color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease);
+  }
+
+  .icon-button:hover {
+    color: var(--color-text);
+    background: var(--color-surface-2);
+    border-color: var(--color-border);
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  .menu-button__close {
+    display: none;
+  }
+
+  .menu-button[aria-expanded="true"] .menu-button__open {
+    display: none;
+  }
+
+  .menu-button[aria-expanded="true"] .menu-button__close {
+    display: block;
+  }
+
+  .mobile-menu {
+    position: fixed;
+    inset: var(--header-height) 0 0;
+    z-index: 45;
+    overflow-y: auto;
+    background: var(--color-bg);
+    border-top: 1px solid var(--color-border);
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .mobile-menu__list {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-menu__list li {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .mobile-menu__list a {
+    display: flex;
+    align-items: center;
+    min-height: 56px;
+    color: var(--color-text-muted);
+    font-family: var(--font-display);
+    font-size: 1.55rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .mobile-menu__list a[aria-current="page"] {
+    color: var(--color-text);
+  }
+
+  .mobile-menu__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--space-6);
+  }
+
+  .mobile-fallback {
+    display: none;
+    padding-block: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .mobile-fallback ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mobile-fallback a {
+    color: var(--color-text-muted);
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 980px) {
+    .nav-desktop {
+      display: none;
+    }
+
+    .menu-button {
+      display: inline-flex;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .header-lang {
+      display: none;
+    }
+
+    .header-signature img {
+      height: 32px;
+    }
+  }
+
+  @media (min-width: 981px) {
+    .mobile-menu {
+      display: none !important;
+    }
+  }
+</style>

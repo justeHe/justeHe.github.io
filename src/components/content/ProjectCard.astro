@@ -1,0 +1,190 @@
+---
+import type { Lang } from "../../lib/types";
+import type { ProjectEntry } from "../../lib/content";
+import { useTranslations } from "../../lib/i18n";
+import { isExternal } from "../../lib/base";
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  lang: Lang;
+  project: ProjectEntry;
+}
+
+const { lang, project } = Astro.props;
+const t = useTranslations(lang);
+const data = project.data;
+const detailHref = data.url ?? data.demo ?? data.github;
+const detailExternal = detailHref ? isExternal(detailHref) : false;
+const repoExternal = data.github ? isExternal(data.github) : false;
+const category = t(`projects.${data.category}`);
+---
+<article class="project-card">
+  <div class="project-card__top">
+    <p class="eyebrow">{category}</p>
+    {data.date && (
+      <span class="project-card__date">
+        {data.date.getUTCFullYear()}
+      </span>
+    )}
+  </div>
+
+  <h3 class="project-card__title">
+    {detailHref ? (
+      <a
+        href={detailHref}
+        target={detailExternal ? "_blank" : undefined}
+        rel={detailExternal ? "noopener noreferrer" : undefined}
+      >
+        {data.title}
+      </a>
+    ) : (
+      data.title
+    )}
+  </h3>
+
+  <p class="project-card__description">{data.description}</p>
+
+  {
+    data.tags.length > 0 && (
+      <ul class="tag-row project-card__tags">
+        {data.tags.map((tag) => (
+          <li class="tag">{tag}</li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    (detailHref || data.github) && (
+      <div class="project-card__footer">
+        {detailHref && (
+          <a
+            class="project-card__detail"
+            href={detailHref}
+            target={detailExternal ? "_blank" : undefined}
+            rel={detailExternal ? "noopener noreferrer" : undefined}
+          >
+            {t("projects.details")}
+            <Icon
+              name={detailExternal ? "arrow-up-right" : "arrow-right"}
+              size={14}
+            />
+          </a>
+        )}
+        {data.github && (
+          <a
+            class="project-card__github"
+            href={data.github}
+            target={repoExternal ? "_blank" : undefined}
+            rel={repoExternal ? "noopener noreferrer" : undefined}
+          >
+            <Icon name="github" size={14} />
+            {t("projects.repository")}
+          </a>
+        )}
+      </div>
+    )
+  }
+</article>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    transition:
+      border-color var(--duration) var(--ease),
+      transform var(--duration) var(--ease);
+  }
+
+  .project-card:hover {
+    border-color: var(--color-border-strong);
+    transform: translateY(-2px);
+  }
+
+  .project-card__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .project-card__date {
+    color: var(--color-text-faint);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+  }
+
+  .project-card__title {
+    margin-top: var(--space-4);
+    font-family: var(--font-display);
+    font-size: 1.38rem;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
+  }
+
+  .project-card__title a {
+    transition: color var(--duration) var(--ease);
+  }
+
+  .project-card__title a:hover {
+    color: var(--color-accent-strong);
+  }
+
+  .project-card__description {
+    flex: 1;
+    margin-top: var(--space-3);
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+    text-wrap: pretty;
+  }
+
+  .project-card__tags {
+    margin-top: var(--space-5);
+  }
+
+  .project-card__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .project-card__detail,
+  .project-card__github {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--color-accent-strong);
+    font-size: 0.74rem;
+    font-weight: 500;
+    transition: color var(--duration) var(--ease);
+  }
+
+  .project-card__github {
+    color: var(--color-text-muted);
+  }
+
+  .project-card__detail:hover,
+  .project-card__github:hover {
+    color: var(--color-text);
+  }
+
+  .project-card__detail svg {
+    transition: transform var(--duration) var(--ease);
+  }
+
+  .project-card__detail:hover svg {
+    transform: translateX(2px);
+  }
+</style>

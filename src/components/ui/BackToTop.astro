@@ -1,0 +1,58 @@
+---
+import type { Lang } from "../../lib/types";
+import { useTranslations } from "../../lib/i18n";
+import Icon from "../ui/Icon.astro";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+<button
+  class="back-to-top"
+  type="button"
+  data-back-to-top
+  aria-label={t("common.backToTop")}
+  title={t("common.backToTop")}
+  hidden
+>
+  <Icon name="arrow-up" size={17} />
+</button>
+
+<style>
+  .back-to-top {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    box-shadow: var(--shadow-subtle);
+    transition:
+      color var(--duration) var(--ease),
+      border-color var(--duration) var(--ease),
+      transform var(--duration) var(--ease);
+  }
+
+  .back-to-top:hover {
+    color: var(--color-text);
+    border-color: var(--color-border-strong);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 640px) {
+    .back-to-top {
+      right: 16px;
+      bottom: 16px;
+    }
+  }
+</style>

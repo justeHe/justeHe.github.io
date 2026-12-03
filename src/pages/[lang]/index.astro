@@ -1,0 +1,41 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../../components/content/Hero.astro";
+
+import { profile } from "../../data/profile";
+import { news } from "../../data/news";
+import { site } from "../../data/site";
+import { localePath, locales, otherLang, useTranslations } from "../../lib/i18n";
+import type { Lang } from "../../lib/types";
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const siteUrl = Astro.site ?? new URL("https://justehe.github.io");
+
+const personLd = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: profile.name[lang],
+  alternateName: profile.name[otherLang(lang)],
+  affiliation: {
+    "@type": "CollegeOrUniversity",
+    name: profile.affiliation[lang],
+  },
+  url: new URL(Astro.url.pathname, siteUrl).href,
+  sameAs: [site.github],
+};
+---
+<BaseLayout
+  lang={lang}
+  title={t("meta.homeTitle")}
+  description={t("meta.homeDescription")}
+  path={Astro.url.pathname}
+  alternatePath={localePath(otherLang(lang))}
+  jsonLd={personLd}
+>
+  <Hero lang={lang} profile={profile} news={news} newsLimit={3} />
+</BaseLayout>

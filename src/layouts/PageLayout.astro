@@ -1,0 +1,70 @@
+---
+import type { Lang } from "../lib/types";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  path: string;
+  alternatePath?: string;
+  languageSwitchPath?: string;
+  eyebrow?: string;
+  heading: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+}
+
+const {
+  lang,
+  title,
+  description,
+  path,
+  alternatePath,
+  languageSwitchPath,
+  eyebrow,
+  heading,
+  noindex,
+  jsonLd,
+} = Astro.props;
+---
+<BaseLayout
+  lang={lang}
+  title={title}
+  description={description}
+  path={path}
+  alternatePath={alternatePath}
+  languageSwitchPath={languageSwitchPath}
+  noindex={noindex}
+  jsonLd={jsonLd}
+>
+  <header class="page-head">
+    <div class="container">
+      {eyebrow && <p class="eyebrow eyebrow--accent">{eyebrow}</p>}
+      <h1 class="page-head__title">{heading}</h1>
+    </div>
+  </header>
+  <slot />
+</BaseLayout>
+
+<style>
+  .page-head {
+    padding-block: clamp(1.75rem, 3vw, 2.5rem) clamp(1.25rem, 2.5vw, 1.75rem);
+  }
+
+  .page-head__title {
+    max-width: 22ch;
+    margin-top: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-page);
+    font-weight: 400;
+    letter-spacing: -0.025em;
+    line-height: 1.08;
+  }
+
+  @media (max-width: 640px) {
+    .page-head__title {
+      max-width: none;
+    }
+  }
+</style>
